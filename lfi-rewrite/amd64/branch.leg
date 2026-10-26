@@ -12,12 +12,8 @@
 static int count;
 
 static void mktsxpostcall() {
-    char* label = xasprintf(".LFI_TSX_TEST%d", count++);
-    mkinsn("xtest");
-    mkinsn("jz %s", label);
     mkinsn("xend");
-    mklabel(label);
-    free(label);
+    mkinsn("mov %%rcx, %%rax");
 }
 
 static void
@@ -173,25 +169,18 @@ Ret = 'ret' 'q'? - {
         mkdirective(".bundle_unlock");
 	fprintf(stderr, "singlethread\n");
     } else {
-        char* label = xasprintf(".LFI_TSX_ABORT%d", count++);	
+        char* label = xasprintf(".LFI_TSX_ABORT%d", count++);
 	
         // happy path
         mkinsn("mov %%rax, %%rcx");
+        mklabel(label);
         mkinsn("xbegin %s", label);
         mkinsn(".bundle_lock");
         bundle_mask_mem("%rsp");
         mkinsn("ret");
         mkinsn(".bundle_unlock");
-	
-        // fallback path
-        mklabel(label);
-        mkinsn("mov %%rcx, %%rax");
-        mkinsn("popq %%r11");
-        mkdirective(".bundle_lock");
-        bundle_mask("%r11");
-        mkinsn("jmpq *%%r11");
-        mkdirective(".bundle_unlock");
-	free(label); 
+
+        free(label);
     }
 }
 
