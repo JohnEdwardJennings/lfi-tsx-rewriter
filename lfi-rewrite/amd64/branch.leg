@@ -12,7 +12,6 @@
 static int count;
 
 static void mktsxpostcall() {
-    mkinsn("xend");
     mkinsn("mov %%rcx, %%rax");
 }
 
@@ -160,6 +159,7 @@ Ret = 'ret' 'q'? - {
         mklabel(label);
         mkinsn(".bundle_lock");
         mkinsn("xbegin %s", label);
+        mkinsn("xend");
         mkinsn("movq (%%rsp), %%r11");
         bundle_mask("%r11");
         mkinsn("movq %%r11, (%%rsp)");
