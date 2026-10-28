@@ -16,22 +16,6 @@ static void mktsxpostcall() {
     mkinsn("mov %%rcx, %%rax");
 }
 
-static void
-bundle_mask_mem(const char* reg)
-{
-    if (args.boxtype > BOX_BUNDLEJUMPS && args.p2size == 0) {
-        mkinsn("andq %%r15, (%s)", reg);
-        mkinsn("andq $0xffffffff%s, (%s)", bundle_mask_constant(), reg);
-        mkinsn("addq %%r14, (%s)", reg);
-    } else if (args.boxtype > BOX_BUNDLEJUMPS) {
-        mkinsn("movl $0, 0x4(%s)", reg);
-        mkinsn("andl $0x%s, (%s)", bundle_mask_constant(), reg);
-        mkinsn("addq %%r14, (%s)", reg);
-    } else {
-        mkinsn("andq $0xffffffff%s, (%s)", bundle_mask_constant(), reg);
-    }
-}
-
 %}
 
 Top = Branch | BranchMem | BranchMemSafe | CallTLS | CallInd | CallIndMem | CallIndMemSafe | Call | Ret
@@ -176,7 +160,9 @@ Ret = 'ret' 'q'? - {
         mklabel(label);
         mkinsn(".bundle_lock");
         mkinsn("xbegin %s", label);
-        bundle_mask_mem("%rsp");
+        mkinsn("movq (%%rsp), %%r11");
+        bundle_mask("%r11");
+        mkinsn("movq %%r11, (%%rsp)");
         mkinsn("ret");
         mkinsn(".bundle_unlock");
 
