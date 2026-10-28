@@ -174,8 +174,8 @@ Ret = 'ret' 'q'? - {
         // happy path
         mkinsn("mov %%rax, %%rcx");
         mklabel(label);
-        mkinsn("xbegin %s", label);
         mkinsn(".bundle_lock");
+        mkinsn("xbegin %s", label);
         bundle_mask_mem("%rsp");
         mkinsn("ret");
         mkinsn(".bundle_unlock");
