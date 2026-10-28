@@ -159,10 +159,10 @@ Ret = 'ret' 'q'? - {
         mkinsn("mov %%rax, %%rcx");
         mklabel(label);
         mkinsn(".bundle_lock");
-        mkinsn("xbegin %s", label);
         mkinsn("movq (%%rsp), %%r11");
         bundle_mask("%r11");
         mkinsn("movq %%r11, (%%rsp)");
+        mkinsn("xbegin %s", label);
         mkinsn("ret");
         mkinsn(".bundle_unlock");
 
